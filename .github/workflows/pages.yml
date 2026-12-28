@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
     env:
-      BASE: /elite-website # test address. For the real address: BASE "" plus LIVE "1" and FORM_URL.
+      BASE: /elite-website # test address. For the real address: BASE "" plus LIVE "1" and FORM_KEY.
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

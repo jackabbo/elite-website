@@ -4,10 +4,10 @@
 import { readdir, readFile, writeFile, mkdir, rm, copyFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 const BASE = process.env.BASE ?? "", LIVE = process.env.LIVE === "1";
-const FORM_URL = process.env.FORM_URL ?? ""; // where quote/contact forms are sent; empty = not connected yet
-if (LIVE && !FORM_URL) throw new Error("The quote and contact forms aren't connected (FORM_URL): not building the real site.");
+const FORM_KEY = process.env.FORM_KEY ?? ""; // Web3Forms access key for the quote/contact forms; empty = not connected yet
+if (LIVE && !FORM_KEY) throw new Error("The quote and contact forms aren't connected (FORM_KEY): not building the real site.");
 const walk = async (d) => (await Promise.all((await readdir(d, { withFileTypes: true })).map((e) => (e.isDirectory() ? walk(join(d, e.name)) : join(d, e.name))))).flat();
-const forms = (await readFile("tools/forms.js", "utf8")).replace("%FORM_URL%", FORM_URL).replace("%BASE%", BASE);
+const forms = (await readFile("tools/forms.js", "utf8")).replace("%FORM_KEY%", FORM_KEY).replace("%BASE%", BASE);
 await rm("dist", { recursive: true, force: true }); let n = 0;
 for (const f of await walk("source")) {
   const out = join("dist", f.slice(7)); await mkdir(dirname(out), { recursive: true });
@@ -29,4 +29,4 @@ for (const [from, to] of Object.entries(JSON.parse(await readFile("tools/redirec
   await writeFile(join(d, "index.html"), `<!doctype html><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="${to}"><meta http-equiv="refresh" content="0;url=${url}"><a href="${url}">This page has moved</a>`);
 }
 await writeFile("dist/.nojekyll", "");
-console.log(`${n} pages built`, { BASE, LIVE, forms: FORM_URL ? "connected" : "NOT connected" });
+console.log(`${n} pages built`, { BASE, LIVE, forms: FORM_KEY ? "connected" : "NOT connected" });
