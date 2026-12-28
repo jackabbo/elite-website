@@ -1,4 +1,4 @@
-raw/
-dist/
+/raw/
+/dist/
 .DS_Store
 .env*
