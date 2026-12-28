@@ -18,7 +18,9 @@ for (const f of await walk("source")) {
     if (/class="[^"]*wpforms-form/.test(t)) t = t.replace("</head>", `<script>${forms}</script></head>`);
     if (!LIVE) t = t.replace(/<meta[^>]+name=["']robots["'][^>]*>/g, "").replace(/<head([^>]*)>/, '<head$1><meta name="robots" content="noindex, nofollow">')
       .replace(/<script[^>]*src=["'][^"']*(?:googletagmanager|google-analytics|doubleclick)[^>]*><\/script>/g, "")
-      .replace(/<script(?![^>]*ld\+json)[^>]*>(?:(?!<\/script>)[\s\S])*?(?:gtag\(|GTM-)[\s\S]*?<\/script>/g, "").replace(/<noscript><iframe[^>]*googletagmanager[\s\S]*?<\/noscript>/g, "");
+      .replace(/<script(?![^>]*ld\+json)[^>]*>(?:(?!<\/script>)[\s\S])*?(?:gtag\(|GTM-)[\s\S]*?<\/script>/g, "")
+      // Google's spam check only accepts the real web address; on the test address it shows an error badge.
+      .replace(/<script[^>]*src=["'][^"']*recaptcha[^>]*><\/script>/g, "").replace(/<script(?![^>]*src)[^>]*>(?:(?!<\/script>)[\s\S])*?grecaptcha[\s\S]*?<\/script>/g, "").replace(/<noscript><iframe[^>]*googletagmanager[\s\S]*?<\/noscript>/g, "");
   }
   await writeFile(out, t);
 }
